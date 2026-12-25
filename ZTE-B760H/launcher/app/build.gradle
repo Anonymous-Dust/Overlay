@@ -1,0 +1,12 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.anonymousdust.ztehome'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.anonymousdust.ztehome'
+        minSdk 19
+        targetSdk 19
+        versionCode 1
+        versionName '1.0-kitkat'
+    }
+}
