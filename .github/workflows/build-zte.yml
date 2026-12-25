@@ -1,5 +1,7 @@
 name: Build ZTE KitKat Launcher
 on:
+  push:
+    branches: [zte-kitkat]
   workflow_dispatch:
 jobs:
   build:
