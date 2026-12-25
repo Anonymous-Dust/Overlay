@@ -20,19 +20,29 @@ public class MainActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(32), dp(24), dp(32), dp(20));
-        root.setBackground(new GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                new int[]{0xff172743, 0xff070b15}));
+        FrameLayout backdrop = new FrameLayout(this);
+        ImageView wallpaper = new ImageView(this);
+        wallpaper.setImageResource(R.drawable.wallpaper);
+        wallpaper.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        backdrop.addView(wallpaper,new FrameLayout.LayoutParams(-1,-1));
+        View shade = new View(this);
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{0x88000000,0x22000000,0xee000000}));
+        backdrop.addView(shade,new FrameLayout.LayoutParams(-1,-1));
+        backdrop.addView(root,new FrameLayout.LayoutParams(-1,-1));
         TextClock clock = new TextClock(this);
-        clock.setFormat24Hour("HH:mm • EEEE, d MMMM");
-        clock.setFormat12Hour("h:mm a • EEEE, d MMMM");
-        clock.setTextSize(26); clock.setTextColor(Color.WHITE);
+        clock.setFormat24Hour("HH:mm\nEEEE, d MMMM");
+        clock.setFormat12Hour("h:mm a\nEEEE, d MMMM");
+        clock.setTextSize(30); clock.setTextColor(Color.WHITE);
         root.addView(clock);
-        TextView title = new TextView(this);
-        title.setText("APLIKASI"); title.setTextColor(0xffc2cad8);
+        root.addView(new View(this),new LinearLayout.LayoutParams(1,0,1));
+        final TextView title = new TextView(this);
+        title.setText("Aplikasi"); title.setTextSize(32); title.setTextColor(Color.WHITE);
         title.setPadding(0, dp(24), 0, dp(12)); root.addView(title);
         ScrollView scroll = new ScrollView(this);
         LinearLayout rows = new LinearLayout(this); rows.setOrientation(LinearLayout.VERTICAL);
-        scroll.addView(rows); root.addView(scroll, new LinearLayout.LayoutParams(-1, 0, 1));
+        scroll.addView(rows); root.addView(scroll, new LinearLayout.LayoutParams(-1, dp(160)));
+        TextView hint = new TextView(this);hint.setText("↓  SEMUA APLIKASI");hint.setTextColor(0xffdddddd);hint.setGravity(Gravity.CENTER);root.addView(hint);
         List<ResolveInfo> apps = getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0);
         Collections.sort(apps, new ResolveInfo.DisplayNameComparator(getPackageManager()));
@@ -53,9 +63,14 @@ public class MainActivity extends Activity {
             label.setTextColor(Color.WHITE); label.setTextSize(12); label.setMaxLines(2); label.setGravity(Gravity.CENTER);
             card.addView(label);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(dp(122), dp(100));
-            params.setMargins(dp(4), dp(4), dp(4), dp(4)); row.addView(card, params);
+            params.width=0;params.weight=1;params.height=dp(130);
+            params.setMargins(dp(8), dp(8), dp(8), dp(8)); row.addView(card, params);
             card.setOnFocusChangeListener(new View.OnFocusChangeListener() {
-                public void onFocusChange(View v, boolean focus) { v.setBackgroundColor(focus ? 0xff466a9d : 0xff243249); }
+                public void onFocusChange(View v, boolean focus) {
+                    GradientDrawable tile=new GradientDrawable();tile.setCornerRadius(dp(12));tile.setColor(focus?0xee466a9d:0xaa243249);v.setBackground(tile);
+                    v.animate().scaleX(focus?1.04f:1).scaleY(focus?1.04f:1).setDuration(120).start();
+                    if(focus)title.setText(app.loadLabel(getPackageManager()));
+                }
             });
             card.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {
@@ -65,7 +80,7 @@ public class MainActivity extends Activity {
                 }
             });
         }
-        setContentView(root);
+        setContentView(backdrop);
     }
     @Override public void onBackPressed() { }
 }
